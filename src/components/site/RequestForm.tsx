@@ -59,7 +59,11 @@ export function RequestForm({
     e.preventDefault();
     const errs: Record<string, string> = {};
     const parsed = baseSchema.safeParse(base);
-    if (!parsed.success) for (const i of parsed.error.issues) errs[String(i.path[0])] = i.message;
+    if (!parsed.success) {
+      for (const issue of parsed.error.issues) {
+        errs[String(issue.path[0])] ??= issue.message;
+      }
+    }
     if (messageRequired && base.message.trim().length < 5) errs["message"] = "Merci de préciser votre demande";
     for (const f of fields) {
       const v = (details[f.name] ?? "").trim();
@@ -179,7 +183,7 @@ export function RequestForm({
             accept="image/*"
             multiple
             className="mt-1.5"
-            onChange={(e) => setFiles(Array.from(e.target.files ?? []).slice(0, 5))}
+            onChange={(e) => setFiles(Array.from(e.target.files ?? []))}
           />
         </div>
       )}

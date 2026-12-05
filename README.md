@@ -494,11 +494,44 @@ Continue developing this project in the [Lovable editor](https://lovable.dev/pro
 
 ## Development
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+Install Node.js 22.12 or newer and Bun. Use the lockfile so everyone installs the same dependency versions.
 
 ```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
+git clone https://github.com/italengins-crypto/morocco-machinery-marketplace.git
+cd morocco-machinery-marketplace
+bun install --frozen-lockfile
+bun run dev
 ```
+
+Vite prints the local address when it starts. If its default port is reserved or in use, pass another port with `bun run dev --port 54392`.
+
+### Connect a development backend
+
+The checked-in `.env` points to the project's hosted Lovable backend. Use a separate development project to test forms or admin changes without affecting live records. Create a `.env.local` with the public API URL and publishable key for that project. Use the same values for both variable pairs when the browser and server share the same API address.
+
+```dotenv
+VITE_SUPABASE_URL=https://your-development-backend.example
+VITE_SUPABASE_PUBLISHABLE_KEY=your-development-publishable-key
+SUPABASE_URL=https://your-development-backend.example
+SUPABASE_PUBLISHABLE_KEY=your-development-publishable-key
+```
+
+Provision the schema and row-level security policies through Lovable. Check that the `equipment` and `request-photos` storage buckets exist and are private. The migrations define storage access policies, and bucket creation is a separate setup step. Verify the designated owner's email and admin role in the development project. Add contact details and publish a test listing through the dashboard. A newly provisioned catalog starts without listings.
+
+### Check the production build locally
+
+```sh
+bun run test
+bun run build
+bun run preview
+```
+
+The build writes a Cloudflare Worker to `.output`. The preview command runs that Worker locally through Wrangler and prints its address. Rebuild after changing the backend variables so the browser bundle picks up the new values.
+
+### Use the administration dashboard
+
+Sign in with an authorized administrator account and open `/admin`.
+
+- **Équipements** manages prices, availability, specifications, photos and publication. Use **Masquer** to remove a listing from the public catalog and keep it as a draft.
+- **Catégories** manages the families used by catalog filters. **Demandes** shows customer submissions, statuses and internal notes.
+- Under **Contenu du site**, choose a section, make your edits and select **Enregistrer les contenus**. **Voir la page** opens the public page in a separate tab. To change a banner, paste an HTTPS image URL. An empty URL restores the original banner.

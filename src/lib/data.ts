@@ -52,22 +52,24 @@ export function useEquipmentList(kind?: "engin" | "groupe") {
   });
 }
 
-export function useEquipmentItem(id: string) {
-  return useQuery({
-    queryKey: ["equipment-item", id],
-    queryFn: async () => {
-      const { data, error } = await supabase.from("equipment").select("*").eq("id", id).maybeSingle();
-      if (error) throw error;
-      if (!data) return null;
-      const [item] = await withImages([data]);
-      return item ?? null;
-    },
-  });
+export async function getPublishedEquipment(id: string) {
+  const { data, error } = await supabase
+    .from("equipment")
+    .select("*")
+    .eq("id", id)
+    .eq("published", true)
+    .maybeSingle();
+  if (error) throw error;
+  if (!data) return null;
+  const [item] = await withImages([data]);
+  return item ?? null;
 }
 
 export function useSiteContent() {
   return useQuery({
     queryKey: ["site-content"],
+    // Supabase already retries temporary errors. Show the fallback after those attempts.
+    retry: false,
     queryFn: async () => {
       const { data, error } = await supabase.from("site_content").select("key,value");
       if (error) throw error;

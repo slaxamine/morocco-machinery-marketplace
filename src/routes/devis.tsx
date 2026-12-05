@@ -6,5 +6,5 @@ export const Route = createFileRoute("/devis")({
   component: Page,
 });
 function Page() {
-  return (<><PageHero eyebrow="Devis" title="Demander un devis" /><section className="mx-auto max-w-7xl px-4 py-14 sm:px-6"><RequestForm type="devis" messageRequired messageLabel="Votre besoin" /></section></>);
+  return (<><PageHero page="devis" /><section className="mx-auto max-w-7xl px-4 py-14 sm:px-6"><RequestForm type="devis" messageRequired messageLabel="Votre besoin" /></section></>);
 }

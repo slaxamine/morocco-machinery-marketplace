@@ -82,9 +82,13 @@ export function Catalog({ kind, offer }: { kind: "engin" | "groupe"; offer?: "ve
         ) : list.length === 0 ? (
           <div className="flex flex-col items-center rounded-sm border border-dashed border-border px-6 py-20 text-center">
             <SearchX className="size-10 text-muted-foreground" />
-            <p className="mt-4 font-display text-xl uppercase">Aucun équipement publié pour le moment</p>
+            <p className="mt-4 font-display text-xl uppercase">
+              {scoped.length ? "Aucun équipement ne correspond à vos filtres" : "Aucun équipement publié pour le moment"}
+            </p>
             <p className="mt-2 max-w-md text-sm text-muted-foreground">
-              Notre catalogue est mis à jour régulièrement. Décrivez votre besoin : nous recherchons la machine adaptée pour vous.
+              {scoped.length
+                ? "Modifiez les filtres pour voir d’autres équipements."
+                : "Notre catalogue est mis à jour régulièrement. Décrivez votre besoin : nous recherchons la machine adaptée pour vous."}
             </p>
           </div>
         ) : (

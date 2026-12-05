@@ -3,7 +3,8 @@ import { Menu, UserRound } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-import { NAV } from "@/lib/site";
+import { useSiteContent } from "@/lib/data";
+import { siteNavigation } from "@/lib/site-content";
 import { useAuth } from '@/lib/auth';
 
 export function Logo() {
@@ -20,12 +21,14 @@ export function Logo() {
 export function Header() {
   const [open, setOpen] = useState(false);
   const { user } = useAuth();
+  const { data } = useSiteContent();
+  const navigation = siteNavigation(data);
   return (
     <header className="sticky top-0 z-40 border-b border-sidebar-border bg-ink/95 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-3 sm:gap-4 sm:px-6">
         <Logo />
         <nav className="hidden items-center gap-5 xl:flex">
-          {NAV.map((n) => (
+          {navigation.map((n) => (
             <Link
               key={n.to}
               to={n.to}
@@ -36,7 +39,7 @@ export function Header() {
             </Link>
           ))}
         </nav>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 sm:gap-2">
           <Button asChild variant="hero" size="sm" className="h-10 px-3 sm:px-4">
             <Link to="/devis"><span className="sm:hidden">Devis</span><span className="hidden sm:inline">Demander un devis</span></Link>
           </Button>
@@ -50,7 +53,7 @@ export function Header() {
             <SheetContent side="right" className="border-sidebar-border bg-ink text-ink-foreground">
               <SheetTitle className="sr-only">Menu</SheetTitle>
               <nav className="mt-10 flex flex-col">
-                {NAV.map((n) => (
+                {navigation.map((n) => (
                   <Link
                     key={n.to}
                     to={n.to}

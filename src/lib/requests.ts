@@ -11,7 +11,8 @@ export const baseSchema = z.object({
     .trim()
     .min(6, "Téléphone requis")
     .max(30)
-    .regex(/^[+0-9 ().-]+$/, "Numéro invalide"),
+    .regex(/^[+0-9 ().-]+$/, "Numéro invalide")
+    .refine((phone) => phone.replace(/\D/g, "").length >= 6, "Numéro invalide"),
   email: z.union([z.literal(""), z.string().trim().email("Email invalide").max(255)]),
   company: z.string().trim().max(150),
   message: z.string().trim().max(3000),
@@ -19,10 +20,14 @@ export const baseSchema = z.object({
 export type BaseValues = z.infer<typeof baseSchema>;
 
 export async function uploadRequestPhotos(files: File[]) {
-  const paths: string[] = [];
-  for (const f of files.slice(0, 5)) {
+  if (files.length > 5) throw new Error("Sélectionnez 5 photos au maximum");
+  for (const f of files) {
     if (!f.type.startsWith("image/")) throw new Error("Seules les images sont acceptées");
     if (f.size > 10 * 1024 * 1024) throw new Error("Image trop lourde (10 Mo max)");
+  }
+
+  const paths: string[] = [];
+  for (const f of files) {
     const ext = f.name.split(".").pop()?.toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
     const path = `${crypto.randomUUID()}.${ext}`;
     const { error } = await supabase.storage.from("request-photos").upload(path, f, { contentType: f.type });

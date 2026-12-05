@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { MessageCircle } from "lucide-react";
-import { NAV } from "@/lib/site";
+import { siteNavigation, siteText } from "@/lib/site-content";
 import { useSiteContent, whatsappLink } from "@/lib/data";
 import { Logo } from "./Header";
 
@@ -12,21 +12,24 @@ export function Footer() {
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-3">
         <div>
           <Logo />
-          <p className="mt-4 max-w-xs text-sm">Vente, location, maintenance et formation sur les engins BTP et groupes électrogènes au Maroc.</p>
+          <p className="mt-4 max-w-xs text-sm">{siteText(c, "footer_intro", "Vente, location, maintenance et formation sur les engins BTP et groupes électrogènes au Maroc.")}</p>
         </div>
         <div>
           <p className="font-display uppercase tracking-wider text-ink-foreground">Navigation</p>
           <ul className="mt-4 grid grid-cols-2 gap-2 text-sm">
-            {NAV.map((n) => (
+            {siteNavigation(c).map((n) => (
               <li key={n.to}><Link to={n.to} className="hover:text-primary">{n.label}</Link></li>
             ))}
           </ul>
         </div>
         <div className="space-y-2 text-sm">
           <p className="font-display uppercase tracking-wider text-ink-foreground">Contact</p>
-          <p>Téléphone : {c?.["phone"] || "à compléter"}</p>
-          <p>Email : {c?.["email"] || "à compléter"}</p>
-          <p>Adresse : {c?.["address"] || "à compléter"}</p>
+          {c?.["phone"] && <p>Téléphone : {c["phone"]}</p>}
+          {c?.["email"] && <p>Email : {c["email"]}</p>}
+          {c?.["address"] && <p>Adresse : {c["address"]}</p>}
+          {!c?.["phone"] && !c?.["email"] && !c?.["address"] && (
+            <Link to="/contact" className="hover:text-primary">Formulaire de contact</Link>
+          )}
         </div>
       </div>
       <div className="border-t border-sidebar-border">
